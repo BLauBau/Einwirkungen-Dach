@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),PV='#1b2f55',K='#222';
-const KEY='zim10last_v1';let A={q1:false,q2:false,q3:false};
+const KEY='zim10last_v1';let A={q1:false,q2:false,q3:false},quer=false;
 try{A=Object.assign(A,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(e){}
 const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(A));}catch(e){}};
 let ver='pro',st=1,sub='g',deg=30,wl=true,step=1,quiz=null;
@@ -9,7 +9,17 @@ const seen=new Set(['g']);
 function arrow(x1,y1,x2,y2,c,w=8,h=20){const a=Math.atan2(y2-y1,x2-x1),bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a),n=[-Math.sin(a)*h*.55,Math.cos(a)*h*.55];
  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}"/><polygon points="${x2},${y2} ${bx+n[0]},${by+n[1]} ${bx-n[0]},${by-n[1]}" fill="${c}"/>`;}
 function txt(x,y,t,c=K,s=34,a='middle'){return `<text x="${x}" y="${y}" font-size="${s}" font-weight="700" fill="${c}" text-anchor="${a}">${t}</text>`;}
+function rafter(){
+ const a=deg*Math.PI/180,c=Math.cos(a),si=Math.sin(a),L=250,P=[500,430],y=x=>P[1]-(x-P[0])*Math.tan(a);
+ const T=quer?[P[0]-L*si,P[1]-L*c]:[P[0],P[1]-L], Q=quer?[T[0],P[1]]:[T[0]+L*c*si,T[1]+L*c*c];
+ let s=`<polygon points="220,${y(220)} 780,${y(780)} 780,${y(780)+44} 220,${y(220)+44}" fill="#d9a866" stroke="${K}" stroke-width="3"/>`;
+ s+=arrow(...T,...Q,'#1d57c4')+arrow(...Q,...P,'#1d57c4')+arrow(...T,...P,K,12,32);
+ s+=quer?txt(T[0]-20,(T[1]+P[1])/2,'senkrecht','#1d57c4',30,'end')+txt((Q[0]+P[0])/2,P[1]+70,'waagrecht','#1d57c4',30)
+   :txt(Q[0]+25,(T[1]+Q[1])/2,'quer','#1d57c4',32,'start')+txt(Q[0]+25,(Q[1]+P[1])/2+20,'längs','#1d57c4',32,'start');
+ return `<svg viewBox="100 80 800 620" role="img" aria-label="Kraft am Sparren in zwei Teile zerlegt" font-family="system-ui,sans-serif">${s}</svg>`;
+}
 function scene(){
+ if(st===4)return rafter();
  const d=st===2&&sub==='s'?deg:st===2&&sub==='w'?deg:30,t=Math.tan(d*Math.PI/180),hr=230;
  const ridge=470-hr*t-20, ry=x=>ridge+Math.abs(x-500)*t;
  const L=230,R=770,top=Math.min(ridge-230,0),mir=st===2&&sub==='w'&&!wl;
@@ -49,22 +59,22 @@ const I={
   kurz:[['Wie lange?','Nur manchmal. Veränderliche Last.'],['Richtung','Nach unten.'],['Größe','Hängt vom Ort und von der Neigung ab. Steil bedeutet weniger Schnee.']]},
  w:{h:'Wind (W)',pro:[['Wie lange?','Nur manchmal. Veränderliche Last.'],['Richtung','Rechtwinklig (quer) auf die Dachfläche. Er drückt (Druck) oder er zieht (Sog). Wechsle die Windrichtung.'],['Wovon hängt die Größe ab?','Von der Windzone, der Gebäudehöhe, der Dachform und der Neigung. An Rändern und Ecken zieht er am stärksten.'],['Flaches Dach','Dann zieht der Wind auf beiden Seiten. Stell den Regler flach.'],['🔨 Werkstatt','Gegen den Sog klammern wir die Ziegel und verankern Sparren, Pfetten und Wände miteinander. Sonst hebt der Wind Ziegel oder Teile vom Dachstuhl ab.']],
   kurz:[['Wie lange?','Manchmal. Veränderliche Last.'],['Richtung','Quer auf das Dach. Druck oder Sog.'],['Größe','Hängt von Ort, Höhe, Form und Neigung ab. Am Rand am stärksten.'],['Schutz','Ziegel klammern. Holz gut verankern. Sonst fliegt etwas weg.']]},
+ v:{h:'Ständig oder veränderlich?',pro:[['Warum unterscheiden wir?','Die Statik rechnet beide Arten verschieden.'],['Wie genau kennen wir die Größe?','Das Eigengewicht kennen wir ziemlich genau aus Baustoffen und Maßen. Schnee, Wind und Menschen schwanken stark.'],['Sicherheitsfaktor','Ständige Lasten werden mit 1,35 vergrößert, veränderliche mit 1,5. Was unsicherer ist, bekommt mehr Zuschlag.'],['Dauer und Holz','Unter Dauerlast gibt Holz langsam nach und biegt sich mit der Zeit mehr durch. Kurze Lasten verträgt es besser.'],['🔨 Gegen den Sog','Das Eigengewicht drückt nach unten und hält gegen den Sog. Ein offener oder leichter Dachstuhl hat wenig davon und muss gut verankert sein.']],
+  kurz:[['Ständig','Immer da. Größe gut bekannt. Faktor 1,35.'],['Veränderlich','Kommt und geht. Größe schwankt. Faktor 1,5.'],['Holz','Lange Last: Holz biegt sich mit der Zeit mehr. Kurze Last verträgt es besser.'],['Sog','Schweres Dach hält besser dagegen. Offenen Dachstuhl gut verankern.']]},
  m:{h:'Mensch auf dem Dach',pro:[['Wie lange?','Nur wenn jemand oben ist. Veränderliche Last.'],['Richtung','Senkrecht nach unten.'],['Wie groß?','Gerechnet wird mit 1 kN, das sind etwa 100 kg. Diese Last wird dort angesetzt, wo sie am ungünstigsten wirkt.'],['🔨 Werkstatt','Beim Richten und bei der Montage stehen wir selbst oben.']],
   kurz:[['Wie lange?','Manchmal. Veränderliche Last.'],['Richtung','Nach unten.'],['Wie groß?','1 kN, etwa 100 kg. An der schlechtesten Stelle.']]}
 };
 const WAY=[['Dachdeckung und PV','Hier liegt der Schnee und hier greift der Wind an. Die PV-Haken sind durch die Deckung an den Sparren befestigt.'],['Lattung und Konterlattung','Die Latten tragen die Ziegel und geben die Last an die Sparren.'],['Sparren','Die Sparren sammeln die Last der Latten und bringen sie zu den Pfetten.'],['Pfetten','First- und Fußpfetten tragen die Sparren.'],['Wände und Stützen','Die Pfetten liegen auf Wänden oder Stützen auf.'],['Fundament und Baugrund','Am Ende kommt jede Last im Boden an.']];
-const AFTER={pro:'<h3>👷 Wer prüft das?</h3><p>Ob das Dach reicht, rechnet die Statikerin oder der Statiker. Wir sagen Bescheid, wenn zum Beispiel eine PV-Anlage dazukommt.</p><h3>📏 Wenn die Last zu groß ist</h3><p>Es hilft ein größerer Sparrenquerschnitt, ein kleinerer Sparrenabstand oder eine kürzere Spannweite, zum Beispiel durch eine zusätzliche Pfette.</p>',
- kurz:'<h3>👷 Wer prüft?</h3><p>Der Statiker. Wir melden ihm Neues, zum Beispiel PV.</p><h3>📏 Zu viel Last?</h3><p>Dickere Sparren. Sparren enger setzen. Eine Pfette mehr.</p>'};
 /* ---------- Tests: richtige Antwort steht an erster Stelle, wird gemischt ---------- */
 const Q={
  1:[['Was zählt zum Eigengewicht?',['Lattung, Ziegel und PV-Anlage','Schnee, der lange liegt','Der Dachdecker beim Arbeiten']],['Eigengewicht ist eine …',['ständige Last','veränderliche Last']],['In welche Richtung wirkt das Eigengewicht?',['senkrecht nach unten','quer zur Dachfläche','waagrecht']]],
- 2:[['Welche Lasten sind veränderlich?',['Schnee, Wind, Mensch','Schnee, Ziegel, Wind','nur der Schnee']],['Das Dach wird steiler als 30°. Was passiert mit der Schneelast?',['Sie wird kleiner.','Sie wird größer.','Sie bleibt immer gleich.']],['Satteldach mit 30°. Der Wind kommt von links. Was wirkt rechts?',['Sog','Druck','gar nichts']],['Wie wirkt der Wind auf die Dachfläche?',['quer zur Fläche, als Druck oder Sog','immer senkrecht nach unten','nur waagrecht auf die Wand']],['Mit wie viel rechnet man für einen Menschen auf dem Dach?',['1 kN, etwa 100 kg','1 kg','100 g']]]
+ 2:[['Welche Lasten sind veränderlich?',['Schnee, Wind, Mensch','Schnee, Ziegel, Wind','nur der Schnee']],['Das Dach wird steiler als 30°. Was passiert mit der Schneelast?',['Sie wird kleiner.','Sie wird größer.','Sie bleibt immer gleich.']],['Satteldach mit 30°. Der Wind kommt von links. Was wirkt rechts?',['Sog','Druck','gar nichts']],['Wie wirkt der Wind auf die Dachfläche?',['quer zur Fläche, als Druck oder Sog','immer senkrecht nach unten','nur waagrecht auf die Wand']],['Welche Last bekommt in der Statik den größeren Sicherheitsfaktor?',['die veränderliche','die ständige','beide den gleichen']],['Mit wie viel rechnet man für einen Menschen auf dem Dach?',['1 kN, etwa 100 kg','1 kg','100 g']]]
 };
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 function startQuiz(){quiz=st===3?{got:0,opts:shuffle(WAY.map((w,i)=>i))}:{list:shuffle(Q[st].map((q,i)=>i)),i:0};render();window.scrollTo(0,0);}
 function done(){A['q'+st]=true;store();quiz=null;tabs();
  $('info').innerHTML=st<3?`<h2>Test geschafft 🎉</h2><p>Trage jetzt ein, was du weißt.</p><button class="go" id="nx">Weiter zu Teil ${st+1}</button>`
-  :`<h2>Alles geschafft 🎉</h2><p>Jetzt das Arbeitsblatt. Zeichne die Lastpfeile ein und beantworte die Fragen.</p>${AFTER[ver]}`;
+  :`<h2>Test geschafft 🎉</h2><p>Trage den Lastweg ein. Teil 4 brauchst du für die letzte Seite.</p><button class="go" id="nx">Weiter zu Teil 4</button>`;
  const b=$('nx');if(b)b.onclick=()=>setStation(st+1);$('ctl').innerHTML='';}
 function renderQuiz(){
  const el=$('info');$('ctl').innerHTML='';$('view').innerHTML='';
@@ -81,20 +91,26 @@ function render(){
  if(quiz){renderQuiz();return;}
  $('view').innerHTML=scene();
  const c=$('ctl'),el=$('info');c.innerHTML='';
- if(st===2){c.innerHTML=`<div class="row">${[['s','❄️ Schnee'],['w','💨 Wind'],['m','🧍 Mensch']].map(([k,t])=>`<button data-k="${k}" class="${sub===k?'on':''}">${t}${seen.has(k)?' ✓':''}</button>`).join('')}</div>`
-   +(sub!=='m'?`<label for="deg">Dachneigung <b id="dv">${deg}°</b></label><input id="deg" type="range" min="10" max="65" value="${deg}">`:'')
+ if(st===2){c.innerHTML=`<div class="row">${[['s','❄️ Schnee'],['w','💨 Wind'],['m','🧍 Mensch'],['v','⚖️ Unterschied']].map(([k,t])=>`<button data-k="${k}" class="${sub===k?'on':''}">${t}${seen.has(k)?' ✓':''}</button>`).join('')}</div>`
+   +(sub==='s'||sub==='w'?`<label for="deg">Dachneigung <b id="dv">${deg}°</b></label><input id="deg" type="range" min="10" max="65" value="${deg}">`:'')
    +(sub==='w'?'<div class="row"><button id="dir">Windrichtung wechseln</button></div>':'');
   c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{sub=b.dataset.k;seen.add(sub);if(sub!=='s'&&sub!=='w')deg=30;render();});
   const r=$('deg');if(r)r.oninput=()=>{deg=+r.value;$('dv').textContent=deg+'°';$('view').innerHTML=scene();};
   const d=$('dir');if(d)d.onclick=()=>{wl=!wl;$('view').innerHTML=scene();};}
- if(st===3){const w=WAY[step-1];el.innerHTML=`<h2>${step}. ${w[0]}</h2><p>${w[1]}</p><div class="row"><button id="pr">◀ zurück</button><button id="nxs">weiter nach unten ▶</button></div>${step===6?AFTER[ver]+`<button class="go" id="t">${A.q3?'Test wiederholen':'Jetzt testen'}</button>`:''}`;
+ if(st===3){const w=WAY[step-1];el.innerHTML=`<h2>${step}. ${w[0]}</h2><p>${w[1]}</p><div class="row"><button id="pr">◀ zurück</button><button id="nxs">weiter nach unten ▶</button></div>${step===6?`<button class="go" id="t">${A.q3?'Test wiederholen':'Jetzt testen'}</button>`:''}`;
   $('pr').onclick=()=>{step=Math.max(1,step-1);render();};$('nxs').onclick=()=>{step=Math.min(6,step+1);render();};}
- else{const d=I[st===1?'g':sub],all=st===1||['s','w','m'].every(k=>seen.has(k));
+ else if(st===4){c.innerHTML=`<div class="row"><button id="qa" class="${quer?'':'on'}">A senkrecht</button><button id="qb" class="${quer?'on':''}">B rechtwinklig</button></div><label for="deg">Dachneigung <b id="dv">${deg}°</b></label><input id="deg" type="range" min="10" max="50" value="${deg}">`;
+  el.innerHTML=(quer?'<h2>Kraft rechtwinklig zum Dach</h2><p>So wirkt der Wind. Die ganze Kraft biegt den Sparren.</p><p>Vom Boden aus gesehen hat sie zwei Teile. Ein Teil wirkt <b>senkrecht</b>, ein Teil <b>waagrecht</b>. Die waagrechte Kraft müssen Verankerung, Decke und Wände aufnehmen.</p>'
+   :'<h2>Kraft senkrecht von oben</h2><p>So wirken Eigengewicht, Schnee und Mensch. Der Sparren liegt schräg, deshalb teilt sich die Kraft.</p><p>Der Teil <b>quer</b> biegt den Sparren. Der Teil <b>längs</b> schiebt am Sparren nach unten. Die Klaue an der Pfette muss ihn halten.</p>')
+   +'<p class="tip">Stell die Neigung um. Welcher Teil wird größer? Auf dem Blatt zeichnest du beide Teile bei 30° und misst sie.</p>';
+  $('qa').onclick=()=>{quer=false;render();};$('qb').onclick=()=>{quer=true;render();};
+  $('deg').oninput=e=>{deg=+e.target.value;$('dv').textContent=deg+'°';$('view').innerHTML=scene();};}
+ else{const d=I[st===1?'g':sub],all=st===1||['s','w','m','v'].every(k=>seen.has(k));
   el.innerHTML=`<h2>${d.h}</h2>`+d[ver].map(([h,t])=>`<h3>${h}</h3><p>${t}</p>`).join('')
-   +(all?`<button class="go" id="t">${A['q'+st]?'Test wiederholen':'Jetzt testen'}</button>`:'<p class="tip">Schau dir Schnee, Wind und Mensch an. Dann kommt der Test.</p>');}
+   +(all?`<button class="go" id="t">${A['q'+st]?'Test wiederholen':'Jetzt testen'}</button>`:'<p class="tip">Schau dir alle vier Knöpfe an. Dann kommt der Test.</p>');}
  const t=$('t');if(t)t.onclick=startQuiz;
 }
-const open_=n=>n===1||(n===2&&A.q1)||(n===3&&A.q2);
+const open_=n=>n===1||(n===2&&A.q1)||(n===3&&A.q2)||(n===4&&A.q3);
 function tabs(){document.querySelectorAll('nav button').forEach(b=>{const n=+b.dataset.s;b.classList.toggle('locked',!open_(n));b.classList.toggle('on',n===st);});}
 function setStation(n){quiz=null;st=n;if(n===2){sub='s';seen.add('s');}deg=30;step=1;tabs();render();window.scrollTo(0,0);}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{const n=+b.dataset.s;if(open_(n))setStation(n);else alert('Erst den Test im Teil davor schaffen.');});
