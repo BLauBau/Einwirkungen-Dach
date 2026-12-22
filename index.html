@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Was wirkt aufs Dach? · ZIM10</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#fff;color:#1d2430;line-height:1.5}
+button{font:inherit;border:0;border-radius:10px;cursor:pointer;min-height:44px;padding:6px 12px;background:#dce9f7;color:#14324f}
+header{background:#1f4e79;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+header button{min-height:36px;font-size:13px}
+#top{position:sticky;top:0;z-index:5;background:#fff}
+nav{display:flex;gap:6px;padding:6px 8px;background:#1f4e79}
+nav button{flex:1;font-size:13px;min-height:36px;padding:4px 2px;background:#38648f;color:#fff}
+nav button.on{background:#fff;color:#14324f;font-weight:700}
+nav button.locked{opacity:.55}
+#view{background:#eef5fb}
+#view svg{display:block;width:100%;height:auto;max-height:42dvh;margin:auto}
+main{max-width:620px;margin:auto}
+#ctl{padding:6px 12px 0}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.row button.on{background:#1f4e79;color:#fff}
+input[type=range]{width:100%;height:34px}
+#info{padding:4px 14px 40px}
+#info h2{font-size:20px;color:#1f4e79;margin:8px 0 2px}
+#info h3{font-size:14px;color:#8a4b00;margin:10px 0 2px}
+#info .opts button{display:block;width:100%;text-align:left;margin:6px 0}
+p.good{background:#dff3e3;border-radius:8px;padding:6px 10px;margin:6px 0}
+p.bad{background:#fde2e0;border-radius:8px;padding:6px 10px;margin:6px 0}
+p.tip{background:#fff3c4;border-radius:8px;padding:6px 10px;margin:8px 0}
+.go{background:#1f4e79;color:#fff;width:100%;margin-top:12px}
+#start{position:fixed;inset:0;background:#fff;z-index:9;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;max-width:520px;margin:auto;overflow:auto}
+#start h1{color:#1f4e79;font-size:24px}
+#start button{text-align:left;padding:16px}
+#start button strong{display:block;font-size:19px}
+#start button.pro{background:#1f4e79;color:#fff}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="start">
+  <h1>Was wirkt auf das Dach der Bergers?</h1>
+  <p>PV kommt aufs Satteldach und im Winter liegt Schnee. Finde heraus, was das Dach aushalten muss. Nach jedem Teil kommt ein kurzer Test. Du kannst die Version jederzeit wechseln.</p>
+  <button class="pro" data-v="pro"><strong>🔨 Gesellen-Version</strong>Mit Werkstatt-Tipps.</button>
+  <button data-v="kurz"><strong>📐 Kompakt-Version</strong>Kurze Sätze, das Wichtigste.</button>
+</div>
+<div id="top"><header><b>ZIM10 · Lasten am Dach</b><button id="ver"></button></header>
+<nav><button data-s="1">① Immer da</button><button data-s="2">② Kommt und geht</button><button data-s="3">③ Lastweg</button></nav></div>
+<main><div id="view"></div><div id="ctl"></div><div id="info" aria-live="polite"></div></main>
+<script src="lasten.js"></script>
+</body>
+</html>
